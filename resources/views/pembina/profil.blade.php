@@ -3,24 +3,27 @@
 @section('title', 'Profil Pembina - EskaHub')
 
 @section('content')
-<div class="min-h-screen bg-slate-50/70 text-gray-800">
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+<div class="min-h-screen bg-slate-50 px-4 py-6 font-sans text-slate-800 sm:px-6 md:px-8 md:py-10">
+    <div class="mx-auto max-w-5xl">
 
-        <!-- Header -->
-        <div class="border-b border-gray-200 pb-4">
-            <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Profil Pembina</h1>
-            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Kelola informasi pribadi dan data akun Anda.</p>
-        </div>
-
+        {{-- Alert Sukses --}}
         @if(session('success'))
-            <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-md text-sm">
-                {{ session('success') }}
+            <div class="mb-6 rounded-xl border border-emerald-400 bg-emerald-50 px-4 py-3 text-emerald-700 shadow-sm">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span class="text-sm font-semibold">{{ session('success') }}</span>
+                </div>
             </div>
         @endif
 
+        {{-- Alert Error --}}
         @if ($errors->any())
-            <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-md text-sm">
-                <ul class="list-disc list-inside space-y-0.5">
+            <div class="mb-6 rounded-xl border border-red-400 bg-red-50 px-4 py-3 text-red-700 shadow-sm">
+                <div class="flex items-center gap-2 mb-1">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span class="text-sm font-bold">Terdapat kesalahan:</span>
+                </div>
+                <ul class="list-disc list-inside text-sm ml-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -28,148 +31,123 @@
             </div>
         @endif
 
-        <!-- Kartu Identitas Singkat -->
-        <section class="bg-white border border-gray-200 rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex items-center gap-4 min-w-0">
-                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-amber-600 text-white font-bold text-lg sm:text-xl flex items-center justify-center shrink-0 overflow-hidden">
-                    <img src="https://ui-avatars.com/api/?name={{ urlencode($user->nama) }}&background=d97706&color=fff&size=256"
-                         alt="{{ $user->nama }}"
-                         class="w-full h-full object-cover">
-                </div>
-
-                <div class="min-w-0">
-                    <h2 class="text-base sm:text-lg font-bold text-gray-900 truncate">{{ $user->nama }}</h2>
-                    <div class="flex flex-wrap items-center gap-2 mt-1">
-                        <span class="text-xs font-medium bg-amber-100/80 text-amber-900 px-2.5 py-0.5 rounded">
-                            Pembina Ekstrakurikuler
-                        </span>
-                        <span class="text-xs text-gray-400 truncate">{{ $user->email }}</span>
-                    </div>
-                </div>
+        {{-- Header Profil + Tombol Keluar --}}
+        <div class="mb-6 flex flex-col gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900 md:text-3xl">Profil Pembina</h1>
+                <p class="mt-1 text-sm text-slate-500">Kelola informasi pribadi dan keamanan akun Anda.</p>
             </div>
 
-            <div class="text-xs text-gray-500 sm:text-right shrink-0">
-                <span class="font-semibold text-gray-800 tabular-nums">{{ $ekskuls->count() }}</span> ekskul diampu
-            </div>
-        </section>
-
-        <!-- Form Informasi Personal -->
-        <section class="bg-white border border-gray-200 rounded-lg overflow-hidden">
-            <div class="px-4 sm:px-6 py-3.5 bg-gray-50 border-b border-gray-200 flex items-center justify-between gap-2">
-                <h3 class="text-xs sm:text-sm font-bold text-gray-900">Informasi Personal</h3>
-
-                <button type="button"
-                        onclick="toggleEdit()"
-                        id="btnEdit"
-                        class="text-xs font-semibold text-amber-700 hover:text-amber-800 px-2.5 py-1 rounded hover:bg-amber-50 transition cursor-pointer">
-                    Edit Profil
+            <form action="{{ route('logout') }}" method="POST" onsubmit="return confirm('Apakah kamu yakin ingin keluar dari akun EskaHub?')" class="self-start sm:self-auto">
+                @csrf
+                <button type="submit" class="group inline-flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition-all duration-200 hover:border-red-200 hover:bg-red-50 hover:text-red-600 active:scale-[0.98]">
+                    <span>Keluar Akun</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
                 </button>
-            </div>
+            </form>
+        </div>
 
-            <div class="p-4 sm:p-6">
-                <form id="formProfil" action="{{ route('pembina.profil.update') }}" method="POST" class="space-y-4">
-                    @csrf
-                    @method('PUT')
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-gray-700 mb-1">Nama Lengkap</label>
-                            <input type="text"
-                                   name="nama"
-                                   value="{{ old('nama', $user->nama) }}"
-                                   disabled
-                                   class="input-profil w-full px-3.5 py-2 bg-gray-50 border border-gray-300 rounded-md text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-amber-600 disabled:text-gray-600 disabled:cursor-not-allowed">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-medium text-gray-700 mb-1">Email</label>
-                            <input type="email"
-                                   name="email"
-                                   value="{{ old('email', $user->email) }}"
-                                   disabled
-                                   class="input-profil w-full px-3.5 py-2 bg-gray-50 border border-gray-300 rounded-md text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-amber-600 disabled:text-gray-600 disabled:cursor-not-allowed">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-medium text-gray-700 mb-1">Nomor Telepon</label>
-                            <input type="text"
-                                   name="no_hp"
-                                   value="{{ old('no_hp', $user->pembina->no_hp ?? '') }}"
-                                   disabled
-                                   class="input-profil w-full px-3.5 py-2 bg-gray-50 border border-gray-300 rounded-md text-xs sm:text-sm text-gray-900 focus:outline-none focus:border-amber-600 disabled:text-gray-600 disabled:cursor-not-allowed">
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            {{-- KOLOM KIRI --}}
+            <div class="space-y-6 lg:col-span-5">
+                {{-- Kartu Profil --}}
+                <div class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+                    <div class="relative h-28 bg-slate-800">
+                        <div class="absolute -bottom-10 left-1/2 -translate-x-1/2">
+                            <div class="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-amber-600 text-2xl font-bold text-white shadow-sm">
+                                {{ strtoupper(substr($user->nama, 0, 2)) }}
+                            </div>
                         </div>
                     </div>
-
-                    <div id="actionButtons" class="hidden flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-gray-100">
-                        <button type="button"
-                                onclick="toggleEdit()"
-                                class="w-full sm:w-auto px-4 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 rounded-md transition cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="submit"
-                                class="w-full sm:w-auto px-4 py-2 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-md transition cursor-pointer">
-                            Simpan Perubahan
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </section>
-
-        <!-- Daftar Ekskul Diampu -->
-        <section class="bg-white border border-gray-200 rounded-lg p-4 sm:p-6">
-            <div class="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
-                <h3 class="text-xs sm:text-sm font-bold text-gray-900">Ekstrakurikuler yang Diampu</h3>
-                <span class="text-xs text-gray-400 tabular-nums">{{ $ekskuls->count() }} ekskul</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                @forelse($ekskuls as $ekskul)
-                    <div class="p-3.5 border border-gray-200 rounded-md bg-gray-50/40 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-sm font-semibold text-gray-900 truncate">{{ $ekskul->nama }}</p>
-                            <p class="text-xs text-gray-500 mt-0.5 tabular-nums">{{ $ekskul->kuota }} Anggota</p>
+                    <div class="px-4 pt-12 pb-5 text-center">
+                        <h2 class="text-lg font-bold text-slate-900">{{ $user->nama }}</h2>
+                        <p class="mt-1 text-xs font-medium text-slate-500">{{ $user->email }}</p>
+                        <div class="mt-3">
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-semibold text-amber-800">
+                                <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+                                PEMBINA EKSTRAKURIKULER
+                            </span>
                         </div>
-                        <span class="w-2 h-2 rounded-full bg-amber-600 shrink-0"></span>
                     </div>
-                @empty
-                    <p class="text-xs text-gray-400 col-span-full py-3 text-center">
-                        Belum ada ekstrakurikuler yang diampu.
-                    </p>
-                @endforelse
-            </div>
-        </section>
+                </div>
 
-    </main>
+                {{-- Info Ekskul Diampu --}}
+                <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                        <div class="flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-600">
+                            <i class="fa-solid fa-star text-amber-500"></i>
+                            <span>EKSTRAKURIKULER DIAMPU</span>
+                        </div>
+                        <span class="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                            {{ $ekskuls->count() }} Ekskul
+                        </span>
+                    </div>
+                    <div class="space-y-2">
+                        @forelse($ekskuls as $ekskul)
+                            <div class="p-3 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-slate-800 truncate">{{ $ekskul->nama }}</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $ekskul->kuota }} Kuota Anggota</p>
+                                </div>
+                                <span class="h-2 w-2 rounded-full bg-amber-500 shrink-0"></span>
+                            </div>
+                        @empty
+                            <p class="text-xs text-slate-400 py-3 text-center">Belum ada ekskul yang diampu.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            {{-- KOLOM KANAN --}}
+            <div class="space-y-6 lg:col-span-7">
+                {{-- Informasi Personal --}}
+                <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
+                    <div class="rounded-xl border-x border-b border-t-4 border-amber-400 bg-white p-5 md:p-6">
+                        <h2 class="mb-6 text-base font-bold text-slate-900">Informasi Personal</h2>
+
+                        <form action="{{ route('pembina.profil.update') }}" method="POST" class="space-y-5">
+                            @csrf
+                            @method('PUT')
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                <div>
+                                    <label class="mb-2 block text-xs font-bold text-slate-800">Nama Lengkap</label>
+                                    <input type="text" name="nama" value="{{ old('nama', $user->nama) }}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 transition focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                                </div>
+                                <div>
+                                    <label class="mb-2 block text-xs font-bold text-slate-800">Email</label>
+                                    <input type="email" name="email" value="{{ old('email', $user->email) }}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 transition focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-xs font-bold text-slate-800">Nomor Telepon / WhatsApp</label>
+                                <input type="text" name="no_hp" value="{{ old('no_hp', $user->pembina->no_hp ?? '') }}" placeholder="Contoh: 081234567890" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 transition focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                            </div>
+                            
+                            <div class="flex justify-end pt-2">
+                                <button type="submit" class="w-full sm:w-auto rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-amber-600">
+                                    Simpan Perubahan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                {{-- Kontak & Keamanan --}}
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+                    <h2 class="mb-4 text-base font-bold text-slate-900">Keamanan Akun</h2>
+                    <p class="text-xs text-slate-500 mb-4">Sangat disarankan untuk mengganti password secara berkala.</p>
+                    
+                    <a href="{{ route('pembina.password.sukarela') }}" class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800">
+    <i class="fa-solid fa-shield-halved"></i>
+    Ganti Password
+</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
-
-<script>
-    function toggleEdit() {
-        const inputs = document.querySelectorAll('.input-profil');
-        const btnEdit = document.getElementById('btnEdit');
-        const actionButtons = document.getElementById('actionButtons');
-
-        const isDisabled = inputs[0].disabled;
-
-        inputs.forEach(input => {
-            input.disabled = !isDisabled;
-            if (isDisabled) {
-                input.classList.remove('bg-gray-50');
-                input.classList.add('bg-white');
-            } else {
-                input.classList.add('bg-gray-50');
-                input.classList.remove('bg-white');
-            }
-        });
-
-        if (isDisabled) {
-            btnEdit.classList.add('hidden');
-            actionButtons.classList.remove('hidden');
-            actionButtons.classList.add('flex');
-        } else {
-            btnEdit.classList.remove('hidden');
-            actionButtons.classList.add('hidden');
-            actionButtons.classList.remove('flex');
-        }
-    }
-</script>
 @endsection

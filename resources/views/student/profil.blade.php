@@ -14,10 +14,24 @@
             </a>
         </div>
 
+        {{-- Alert Sukses --}}
+        @if(session('success'))
+            <div class="mb-6 rounded-xl border border-emerald-400 bg-emerald-50 px-4 py-3 text-emerald-700 shadow-sm">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span class="text-sm font-semibold">{{ session('success') }}</span>
+                </div>
+            </div>
+        @endif
+
         {{-- Alert Error --}}
         @if ($errors->any())
-            <div class="mb-6 rounded-xl border border-red-400 bg-red-100 px-4 py-3 text-red-700">
-                <ul class="list-disc list-inside text-sm">
+            <div class="mb-6 rounded-xl border border-red-400 bg-red-50 px-4 py-3 text-red-700 shadow-sm">
+                <div class="flex items-center gap-2 mb-1">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span class="text-sm font-bold">Terdapat kesalahan:</span>
+                </div>
+                <ul class="list-disc list-inside text-sm ml-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -190,7 +204,8 @@
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
                     <h2 class="mb-6 text-base font-bold text-slate-900">Kontak & Keamanan</h2>
 
-                    <form action="#" method="POST" class="space-y-5">
+                    {{-- ✅ FORM SUDAH DISESUAIKAN DENGAN ROUTE UPDATE --}}
+                    <form action="{{ route('student.profil.update') }}" method="POST" class="space-y-5">
                         @csrf
                         <div>
                             <label class="mb-2 block text-xs font-bold text-slate-800">
@@ -199,7 +214,8 @@
                             <input
                                 type="text"
                                 name="phone_number"
-                                value="{{ $siswa->no_hp ?? '-' }}"
+                                value="{{ old('phone_number', $siswa->no_hp ?? '') }}"
+                                placeholder="Contoh: 081234567890"
                                 class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 transition focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
                             >
                             <p class="mt-1.5 text-[11px] text-slate-400">
@@ -209,9 +225,9 @@
 
                         <div class="border-b border-slate-200 pt-2"></div>
 
-                        {{-- Tombol Aksi Form (Responsif di Mobile & Desktop) --}}
+                        {{-- Tombol Aksi Form --}}
                         <div class="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-                            <a href="{{ route('password.force') }}" class="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-center text-xs font-bold text-white transition hover:bg-slate-800 sm:w-auto">
+                            <a href="{{ route('student.password.force') }}" class="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-center text-xs font-bold text-white transition hover:bg-slate-800 sm:w-auto">
                                 Ganti Password
                             </a>
                             <button type="submit" class="w-full rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-amber-600 sm:w-auto">

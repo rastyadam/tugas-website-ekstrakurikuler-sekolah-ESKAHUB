@@ -7,7 +7,7 @@
         Laporan Aktivitas & Ekstrakurikuler
     </h1>
     <p class="mt-1 text-sm font-normal text-[#475361]">
-        Rekapitulasi terpadu pendaftaran siswa dan kehadiran ekstrakurikuler.
+        Rekapitulasi terpadu pendaftaran siswa dan kapasitas ekstrakurikuler.
     </p>
 @endsection
 
@@ -31,8 +31,9 @@
             <h2 class="text-3xl font-extrabold text-[#1a2b4c]">{{ $pendaftaranBaru }}</h2>
         </div>
 
+        {{-- ✅ Ubah Label Kehadiran Menjadi Okupansi Kuota --}}
         <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm">
-            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">RATA-RATA KEHADIRAN</p>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">OKUPANSI KUOTA</p>
             <h2 class="text-3xl font-extrabold text-[#1a2b4c]">{{ $rataKehadiran }}%</h2>
         </div>
     </div>
@@ -53,14 +54,11 @@
             </div>
             
             <div class="flex items-center gap-2">
-                <button onclick="window.print()" class="flex items-center gap-1.5 px-3 py-1.5 border border-red-200 text-red-600 bg-red-50 hover:bg-red-100 rounded-md text-xs font-bold transition">
-                    <i class="fa-regular fa-file-pdf"></i> PDF
-                </button>
+                <a href="{{ route('admin.laporan.pdf') }}" target="_blank" class="flex items-center gap-1.5 px-3 py-1.5 bg-[#1a2b4c] hover:bg-[#0f1c33] text-white rounded-md text-xs font-bold transition shadow-sm">
+                    <i class="fa-solid fa-print"></i> Cetak PDF
+                </a>
                 <a href="{{ route('admin.laporan.export') }}" class="flex items-center gap-1.5 px-3 py-1.5 border border-emerald-200 text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-md text-xs font-bold transition">
                     <i class="fa-regular fa-file-excel"></i> CSV
-                </a>
-                <a href="{{ route('admin.laporan') }}" class="flex items-center gap-1.5 px-3 py-1.5 bg-[#1a2b4c] hover:bg-[#0f1c33] text-white rounded-md text-xs font-bold transition shadow-sm">
-                    <i class="fa-solid fa-rotate"></i> Perbarui
                 </a>
             </div>
         </div>
@@ -74,7 +72,8 @@
                         <th class="py-3 px-5">KEGIATAN</th>
                         <th class="py-3 px-5">PEMBINA</th>
                         <th class="py-3 px-5">PESERTA</th>
-                        <th class="py-3 px-5">KEHADIRAN</th>
+                        {{-- ✅ Ubah Judul Kolom --}}
+                        <th class="py-3 px-5">KUOTA TERISI</th>
                         <th class="py-3 px-5">STATUS</th>
                     </tr>
                 </thead>
@@ -92,13 +91,20 @@
                             </div>
                         </td>
                         <td class="py-4 px-5 text-gray-600">{{ $ekskul->pembina->nama ?? 'Belum ada' }}</td>
-                        <td class="py-4 px-5 font-semibold text-slate-800">{{ $ekskul->total_peserta ?? 0 }}</td>
+                        
+                        {{-- ✅ Tampilkan Peserta / Kuota --}}
+                        <td class="py-4 px-5 font-semibold text-slate-800">
+                            {{ $ekskul->total_peserta ?? 0 }} / {{ $ekskul->kuota ?? 0 }}
+                        </td>
+
+                        {{-- ✅ Bar Okupansi --}}
                         <td class="py-4 px-5">
                             <div class="flex items-center gap-3">
                                 <div class="w-24 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                                    <div class="h-full bg-[#1a2b4c] rounded-full" style="width: {{ $ekskul->persentase_kehadiran }}%;"></div>
+                                    {{-- Warna bar berubah sesuai penuh/tidak --}}
+                                    <div class="h-full rounded-full {{ $ekskul->persentase_kuota >= 100 ? 'bg-emerald-500' : 'bg-amber-500' }}" style="width: {{ $ekskul->persentase_kuota }}%;"></div>
                                 </div>
-                                <span class="text-xs font-bold text-slate-700">{{ $ekskul->persentase_kehadiran }}%</span>
+                                <span class="text-xs font-bold text-slate-700">{{ $ekskul->persentase_kuota }}%</span>
                             </div>
                         </td>
                         <td class="py-4 px-5">

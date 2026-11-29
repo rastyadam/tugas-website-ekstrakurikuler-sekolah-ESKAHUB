@@ -16,16 +16,7 @@
                     Manage your administrative details and security credentials.
                 </p>
             </div>
-
             <div class="flex items-center gap-3">
-                <button type="button" onclick="openActivityModal()" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#14212E] shadow-2xs hover:bg-slate-50 transition cursor-pointer">
-                    <i class="fa-solid fa-clock-rotate-left text-slate-500"></i>
-                    Riwayat Aktivitas Log
-                </button>
-                <button form="formProfil" type="submit" class="inline-flex items-center gap-2 rounded-lg bg-[#14212E] px-4 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#1E2F40] transition active:scale-95 cursor-pointer">
-                    <i class="fa-solid fa-check text-[11px]"></i>
-                    Simpan Perubahan
-                </button>
             </div>
         </div>
 
@@ -166,10 +157,8 @@
                             </button>
                         </div>
                     </form>
-                </div>
-
-                {{-- CARD 2: PENGATURAN KEAMANAN --}}
-                
+                </div>                
+                                {{-- CARD 2: PENGATURAN KEAMANAN --}}
                 <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_10px_-3px_rgba(20,33,46,0.03)]">
                     {{-- Header Abu-Abu Lembut --}}
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 bg-[#E5E7EB]/70 px-6 py-4">
@@ -179,9 +168,6 @@
                                 Perbarui kata sandi dan amankan otoritas kredensial Anda.
                             </p>
                         </div>
-                        <span class="inline-flex items-center gap-1.5 rounded-md bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
-                            <i class="fa-solid fa-circle-check text-[10px]"></i> 2FA Aktif
-                        </span>
                     </div>
 
                     {{-- Form Update Password --}}
@@ -189,7 +175,7 @@
                         @csrf
                         @method('PUT')
 
-                        {{-- Kata Sandi Saat Ini (Terisi & Tidak Bisa Diubah) --}}
+                        {{-- Kata Sandi Saat Ini (Harus Bisa Diketik) --}}
                         <div>
                             <label class="mb-1.5 block text-xs font-bold text-[#14212E]">Kata Sandi Saat Ini</label>
                             <div class="relative">
@@ -198,10 +184,10 @@
                                 </span>
                                 <input type="password"
                                        id="password_saat_ini"
-                                       value="••••••••••••"
-                                       readonly
-                                       disabled
-                                       class="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-50/80 py-2.5 pl-10 pr-10 text-sm font-medium text-slate-500 select-none">
+                                       name="kata_sandi_lama" {{-- ✅ NAMA HARUS kata_sandi_lama --}}
+                                       required
+                                       placeholder="Masukkan kata sandi saat ini"
+                                       class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm font-medium text-[#14212E] focus:border-[#14212E] focus:outline-none transition">
                                 <button type="button"
                                         onclick="togglePassword('password_saat_ini', this)"
                                         class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-[#14212E] transition cursor-pointer">
@@ -217,8 +203,9 @@
                                 <div class="relative">
                                     <input type="password"
                                            id="kata_sandi"
-                                           name="kata_sandi"
+                                           name="kata_sandi" {{-- ✅ NAMA HARUS kata_sandi --}}
                                            required
+                                           minlength="8"
                                            placeholder="Masukkan kata sandi baru"
                                            class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-3.5 pr-10 text-sm text-[#14212E] placeholder:text-slate-400 focus:border-[#14212E] focus:outline-none transition">
                                     <button type="button"
@@ -234,8 +221,9 @@
                                 <div class="relative">
                                     <input type="password"
                                            id="kata_sandi_confirmation"
-                                           name="kata_sandi_confirmation"
+                                           name="kata_sandi_confirmation" {{-- ✅ NAMA HARUS kata_sandi_confirmation --}}
                                            required
+                                           minlength="8"
                                            placeholder="Ulangi kata sandi baru"
                                            class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-3.5 pr-10 text-sm text-[#14212E] placeholder:text-slate-400 focus:border-[#14212E] focus:outline-none transition">
                                     <button type="button"
@@ -245,12 +233,6 @@
                                     </button>
                                 </div>
                             </div>
-                        </div>
-
-                        {{-- Info Box --}}
-                        <div class="flex items-start gap-3 rounded-xl bg-[#E5E7EB]/60 p-3.5 text-xs leading-relaxed text-[#475361]">
-                            <i class="fa-solid fa-circle-info mt-0.5 text-blue-600"></i>
-                            <p>Password must be at least 8 characters long and contain a combination of letters, numbers, and symbols for better security.</p>
                         </div>
 
                         <div class="flex justify-end pt-1">

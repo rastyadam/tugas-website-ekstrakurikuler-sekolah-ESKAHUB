@@ -71,4 +71,30 @@ class PendaftaranController extends Controller
 
         return view('student.pengumuman-saya', compact('pengumumans', 'jadwalLatihans', 'jadwalSeleksis'));
     }
+    public function detailNotifikasi($tipe, $id)
+{
+    $user = auth()->user();
+    $siswa = $user->memberSiswa;
+
+    if (!$siswa) {
+        abort(403, 'Profil siswa tidak ditemukan.');
+    }
+
+    if ($tipe === 'pengumuman') {
+        $data = \App\Models\Pengumuman::with('ekstrakurikuler')->findOrFail($id);
+        return view('student.detail-notifikasi', compact('data', 'tipe'));
+    }
+
+    if ($tipe === 'jadwal-seleksi') {
+        $data = \App\Models\JadwalSeleksi::with(['pendaftaran.ekstrakurikuler'])->findOrFail($id);
+        return view('student.detail-notifikasi', compact('data', 'tipe'));
+    }
+
+    if ($tipe === 'jadwal-latihan') {
+        $data = \App\Models\JadwalLatihan::with('ekstrakurikuler')->findOrFail($id);
+        return view('student.detail-notifikasi', compact('data', 'tipe'));
+    }
+
+    abort(404);
+}
 }
