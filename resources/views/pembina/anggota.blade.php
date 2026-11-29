@@ -22,6 +22,14 @@
             </div>
         </div>
 
+        <!-- Alert Sukses -->
+        @if(session('success'))
+            <div class="mb-5 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-md text-sm flex items-center">
+                <i class="fa-solid fa-circle-check mr-2"></i>
+                {{ session('success') }}
+            </div>
+        @endif
+
         <!-- Filter & Pencarian -->
         <form method="GET" action="{{ route('pembina.anggota') }}" class="flex flex-col sm:flex-row sm:items-center gap-3 mb-5">
             <div class="relative w-full sm:w-44">
@@ -82,26 +90,16 @@
                             </div>
                         </div>
 
-                        <div class="relative shrink-0" x-data="{ open: false }">
-                            <button type="button"
-                                    @click="open = !open"
-                                    @click.outside="open = false"
-                                    class="p-1.5 text-gray-500 hover:text-gray-800 rounded-md hover:bg-gray-100"
-                                    aria-label="Menu aksi">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"/>
+                        {{-- Tombol Hapus Mobile --}}
+                        <form action="{{ route('pembina.anggota.destroy', $member->id) }}" method="POST" onsubmit="return confirm('Yakin ingin mengeluarkan siswa ini dari anggota?')" class="shrink-0">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="p-1.5 text-red-500 hover:text-red-700 rounded-md hover:bg-red-50 transition" title="Keluarkan Anggota">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                 </svg>
                             </button>
-
-                            <div x-show="open"
-                                 x-transition
-                                 style="display: none;"
-                                 class="origin-top-right absolute right-0 mt-1 w-36 rounded-md shadow-md bg-white border border-gray-200 py-1 z-20 text-xs text-gray-700">
-                                <a href="#" class="block px-3.5 py-2 hover:bg-gray-50">Lihat Detail</a>
-                                <a href="#" class="block px-3.5 py-2 hover:bg-gray-50">Edit Siswa</a>
-                                <button type="button" class="block w-full text-left px-3.5 py-2 text-red-600 hover:bg-gray-50">Hapus</button>
-                            </div>
-                        </div>
+                        </form>
                     </div>
 
                     <div class="mt-3 pt-3 border-t border-gray-100 grid grid-cols-2 gap-2 text-xs">
@@ -173,25 +171,18 @@
                                 {{ \Carbon\Carbon::parse($member->tanggal_daftar)->format('d M Y') }}
                             </td>
 
-                            <td class="py-3.5 px-4 text-right relative" x-data="{ open: false }">
-                                <button type="button"
-                                        @click="open = !open"
-                                        @click.outside="open = false"
-                                        class="p-1.5 text-gray-500 hover:text-gray-800 rounded-md hover:bg-gray-100 inline-flex items-center justify-center"
-                                        aria-label="Menu aksi">
-                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                        <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"/>
-                                    </svg>
-                                </button>
-
-                                <div x-show="open"
-                                     x-transition
-                                     style="display: none;"
-                                     class="origin-top-right absolute right-4 mt-1 w-36 rounded-md shadow-md bg-white border border-gray-200 py-1 z-20 text-left text-xs text-gray-700">
-                                    <a href="#" class="block px-3.5 py-2 hover:bg-gray-50">Lihat Detail</a>
-                                    <a href="#" class="block px-3.5 py-2 hover:bg-gray-50">Edit Siswa</a>
-                                    <button type="button" class="block w-full text-left px-3.5 py-2 text-red-600 hover:bg-gray-50">Hapus</button>
-                                </div>
+                            {{-- Aksi Desktop: Hapus langsung --}}
+                            <td class="py-3.5 px-4 text-right">
+                                <form action="{{ route('pembina.anggota.destroy', $member->id) }}" method="POST" onsubmit="return confirm('Yakin ingin mengeluarkan siswa ini dari anggota?')" class="inline-block">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded transition" title="Keluarkan Anggota">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                        </svg>
+                                        Hapus
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     @empty

@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
-
 class AuthController extends Controller
 {
     // ================= LOGIN ADMIN =================
@@ -73,20 +72,22 @@ class AuthController extends Controller
        return view('pembina.auth.login-pembina');
     }
 
-    public function pembinaLogin(Request $request)
+        public function pembinaLogin(Request $request)
     {
         $credentials = $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required'],
         ]);
 
-        // Cek apakah email & password cocok, DAN role-nya 'pembina'
         if (Auth::attempt([...$credentials, 'peran' => 'pembina'], $request->has('remember'))) {
             $request->session()->regenerate();
             
-            // Jika sukses, arahkan ke dashboard pembina (nanti kita buat)
-            // Sementara arahkan ke halaman ganti password karena harus_ganti_password = true
-            return redirect()->route('password.force'); 
+            // ✅ GUNAKAN NAMA ROUTE YANG LENGKAP
+            if (Auth::user()->harus_ganti_password) {
+                return redirect()->route('pembina.password.force'); 
+            }
+            
+            return redirect()->route('pembina.dashboard-pembina'); 
         }
 
         return back()->withErrors([
@@ -133,20 +134,17 @@ class AuthController extends Controller
     }
 
     DB::transaction(function () use ($request, $siswa) {
-        // 1. Buat Akun Pengguna (Nama, Email, dll diambil dari data siswa)
-        $pengguna = Pengguna::create([
-            'nama'       => $siswa->nama,
-            'email'      => $siswa->email ?? $siswa->nisn . '@siswa.sch.id', // Fallback kalau email kosong
-            'username'   => $siswa->nisn,
-            'kata_sandi' => Hash::make($request->password),
-            'peran'      => 'siswa',
-        ]);
+    $pengguna = Pengguna::create([
+        'nama'       => $siswa->nama,
+        'email'      => $siswa->email ?? $siswa->nisn . '@siswa.sch.id',
+        'username'   => $siswa->nisn,
+        'kata_sandi' => Hash::make($request->password),
+        'peran'      => 'siswa',
+    ]);
 
-        // 2. Update member_siswa dengan pengguna_id baru
-        $siswa->update([
-            'pengguna_id' => $pengguna->id,
-        ]);
-    });
+    // forceFill karena pengguna_id tidak ada di fillable
+    $siswa->forceFill(['pengguna_id' => $pengguna->id])->save();
+});
 
     return redirect()->route('student.login')
         ->with('success', 'Akun berhasil dibuat! Silakan login.');

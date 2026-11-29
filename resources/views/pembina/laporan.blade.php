@@ -17,20 +17,19 @@
 <div class="w-full text-gray-800">
 
     <!-- Search -->
-    <div class="mb-5 no-print">
+    {{-- <div class="mb-5 no-print">
         <form action="{{ route('pembina.laporan') }}" method="GET" class="w-full sm:max-w-sm">
             <input type="hidden" name="start_date" value="{{ request('start_date') }}">
             <input type="hidden" name="end_date" value="{{ request('end_date') }}">
             <input type="hidden" name="status" value="{{ request('status') }}">
-            <input type="hidden" name="ekstrakurikuler_id" value="{{ request('ekstrakurikuler_id') }}">
 
             <input type="text"
                    name="search"
                    value="{{ request('search') }}"
-                   placeholder="Cari nama siswa atau ekskul..."
+                   placeholder="Cari nama siswa..."
                    class="w-full bg-white border border-gray-300 rounded-md px-3 py-2 text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-amber-600">
         </form>
-    </div>
+    </div> --}}
 
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
@@ -46,13 +45,32 @@
         </button>
     </div>
 
+    <!-- Info Ekskul yang Diampu -->
+    <div class="mb-5 bg-blue-50 border border-blue-200 rounded-md p-4 flex items-start gap-3">
+        <div class="text-blue-500 mt-0.5">
+            <i class="fa-solid fa-circle-info"></i>
+        </div>
+        <div>
+            <p class="text-xs font-semibold text-blue-800">Ekstrakurikuler yang Anda Ampu:</p>
+            <div class="flex flex-wrap gap-2 mt-1.5">
+                @forelse($daftarEkstrakurikuler as $ekskul)
+                    <span class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 border border-blue-300">
+                        {{ $ekskul->nama }}
+                    </span>
+                @empty
+                    <span class="text-xs text-gray-500 italic">Belum ada ekstrakurikuler yang diampu.</span>
+                @endforelse
+            </div>
+        </div>
+    </div>
+
     <!-- Filter -->
     <div class="bg-white border border-gray-200 rounded-md p-4 mb-5 no-print">
         <form action="{{ route('pembina.laporan') }}" method="GET" class="space-y-3.5">
             <input type="hidden" name="search" value="{{ request('search') }}">
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
-                <div class="md:col-span-6">
+                <div class="md:col-span-8">
                     <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal</label>
                     <div class="flex flex-col sm:flex-row sm:items-center gap-2">
                         <input type="date"
@@ -67,21 +85,7 @@
                     </div>
                 </div>
 
-                <div class="md:col-span-3">
-                    <label for="ekstrakurikuler_id" class="block text-xs font-medium text-gray-700 mb-1">Ekstrakurikuler</label>
-                    <select id="ekstrakurikuler_id"
-                            name="ekstrakurikuler_id"
-                            class="w-full bg-white border border-gray-300 rounded-md px-3 py-2 text-xs text-gray-700 focus:outline-none focus:border-amber-600">
-                        <option value="">Semua Ekskul</option>
-                        @foreach($daftarEkstrakurikuler as $ekskul)
-                            <option value="{{ $ekskul->id }}" {{ request('ekstrakurikuler_id') == $ekskul->id ? 'selected' : '' }}>
-                                {{ $ekskul->nama }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="md:col-span-3">
+                <div class="md:col-span-4">
                     <label for="status" class="block text-xs font-medium text-gray-700 mb-1">Status</label>
                     <select id="status"
                             name="status"

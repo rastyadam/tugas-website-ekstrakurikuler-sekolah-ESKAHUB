@@ -4,20 +4,20 @@
 
 @section('content')
 
-{{-- Alert Error --}}
-@if ($errors->any())
-    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4 mx-4 sm:mx-6 lg:mx-8 mt-4" role="alert">
-        <strong class="font-bold">Oops! Ada yang salah:</strong>
-        <ul class="mt-2 list-disc list-inside text-sm">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
-
 <div class="min-h-screen bg-white px-4 py-8 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-6xl space-y-6">
+
+        {{-- Alert Error --}}
+        @if ($errors->any())
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+                <strong class="font-bold">Oops! Ada yang salah:</strong>
+                <ul class="mt-2 list-disc list-inside text-sm">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
         {{-- Tombol Kembali --}}
         <div>
@@ -94,24 +94,6 @@
                         {{ $ekskul->deskripsi ?? 'Belum ada deskripsi untuk ekstrakurikuler ini.' }}
                     </p>
                 </div>
-
-                {{-- Pengumuman --}}
-               <div class="pt-4">
-                    <div class="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
-                        <div class="flex items-center gap-3">
-                            <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-500">
-                                <i class="fa-solid fa-volume-high text-sm"></i>
-                            </div>
-                            <h2 class="text-sm font-bold text-slate-900 sm:text-base">
-                                Pengumuman Terbaru
-                            </h2>
-                        </div>
-                        <a href="#" class="rounded-lg bg-amber-400 hover:bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-900 transition-colors shadow-sm">
-                            Lihat Detail
-                        </a>
-                    </div>
-                </div>
-
             </div>
 
             {{-- Kolom Kanan / Sidebar Informasi (Lebar 1/3) --}}
@@ -148,9 +130,16 @@
                         </div>
                     </div>
 
-                    {{-- Tombol Daftar (Dinamis) --}}
+                    {{-- Tombol Daftar (Dinamis & Disabled jika tidak ada persyaratan) --}}
                     <div class="pt-2">
-                        @if($ekskul->status == 'aktif' && $sisaKuota > 0)
+                        @if($persyaratans->isEmpty())
+                            {{-- KONDISI BARU: Jika belum ada persyaratan, disable tombol --}}
+                            <button disabled class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-100 text-amber-700 px-4 py-3 text-xs font-bold cursor-not-allowed border border-amber-200">
+                                <i class="fa-solid fa-lock text-sm"></i>
+                                Persyaratan Belum Tersedia
+                            </button>
+                        @elseif($ekskul->status == 'aktif' && $sisaKuota > 0)
+                            {{-- KONDISI NORMAL: Bisa daftar --}}
                             <a href="{{ route('student.ekstra.form-daftar', $ekskul->id) }}" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-500 px-4 py-3 text-xs font-bold text-slate-900 shadow-sm transition">
                                 <i class="fa-solid fa-pen-to-square text-sm"></i>
                                 Daftar Ekstrakurikuler
@@ -168,33 +157,39 @@
                     </div>
                 </div>
 
-              
-<div class="space-y-3">
-    @forelse ($persyaratans as $persyaratan)
-        <div class="flex items-start gap-3">
-            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-clipboard-check"></i>
-            </div>
+                {{-- Card 2: Persyaratan --}}
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-bold text-slate-900">Persyaratan Pendaftaran</h3>
+                    </div>
 
-            <div class="flex-1">
-                <p class="text-sm font-semibold text-gray-800">
-                    {{ $persyaratan->nama }}
-                </p>
+                    <div class="space-y-3">
+                        @forelse ($persyaratans as $persyaratan)
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-clipboard-check"></i>
+                                </div>
 
-                <p class="text-xs text-gray-500">
-                    {{ ucfirst(strtolower($persyaratan->tipe_persyaratan)) }}
-                    ·
-                    {{ ucfirst($persyaratan->status) }}
-                </p>
-            </div>
-        </div>
-    @empty
-        <p class="text-sm text-gray-500">
-            Belum ada persyaratan yang tersedia.
-        </p>
-    @endforelse
-</div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800">
+                                        {{ $persyaratan->nama }}
+                                    </p>
 
+                                    <p class="text-xs text-gray-500">
+                                        {{ ucfirst(strtolower($persyaratan->tipe_persyaratan)) }}
+                                        ·
+                                        {{ ucfirst($persyaratan->status) }}
+                                    </p>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="bg-slate-50 text-slate-500 p-4 rounded-lg text-sm border border-slate-100 text-center">
+                                <i class="fa-solid fa-info-circle mr-1"></i>
+                                Belum ada persyaratan yang diatur oleh pembina.
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
 
             </div>
 

@@ -18,12 +18,12 @@ class DashboardController extends Controller
         $totalEkskul = Ekstrakurikuler::where('status', 'aktif')->count();
         $pendaftaranTertunda = Pendaftaran::where('status', 'pending')->count();
 
-        // Rata-rata presensi: kalau belum ada tabel presensi,
-        // pakai persentase pendaftaran diterima sebagai proxy metric
-        $totalPendaftaran = Pendaftaran::count();
+        // ✅ Hitung Okupansi Kuota (Menggantikan Rata-rata Presensi)
+        $totalKuota = Ekstrakurikuler::sum('kuota');
         $pendaftaranDiterima = Pendaftaran::where('status', 'diterima')->count();
-        $rataPresensi = $totalPendaftaran > 0
-            ? round(($pendaftaranDiterima / $totalPendaftaran) * 100, 1)
+        
+        $okupansiKuota = $totalKuota > 0
+            ? round(($pendaftaranDiterima / $totalKuota) * 100, 1)
             : 0;
 
         // ===== 2. TREN PENDAFTARAN 7 HARI TERAKHIR =====
@@ -37,7 +37,6 @@ class DashboardController extends Controller
         }
 
         // ===== 3. DISTRIBUSI PENDAFTAR PER EKSTRAKURIKULER =====
-        // Ini menggantikan "distribusiKategori" — datanya real dari relasi
         $distribusiKategori = Pendaftaran::query()
             ->join('ekstrakurikuler', 'pendaftaran.ekstrakurikuler_id', '=', 'ekstrakurikuler.id')
             ->select('ekstrakurikuler.nama as nama', DB::raw('count(*) as total'))
@@ -47,18 +46,21 @@ class DashboardController extends Controller
             ->pluck('total', 'nama')
             ->toArray();
 
-        // ===== 4. STATUS PENDAFTARAN (opsional, buat card tambahan) =====
+        // ===== 4. STATUS PENDAFTARAN =====
         $statusPendaftaran = Pendaftaran::query()
             ->select('status', DB::raw('count(*) as total'))
             ->groupBy('status')
             ->pluck('total', 'status')
             ->toArray();
 
+        // Total pendaftaran keseluruhan (untuk perhitungan di view)
+        $totalPendaftaran = Pendaftaran::count();
+
         return view('admin.dashboard', compact(
             'totalSiswa',
             'totalEkskul',
             'pendaftaranTertunda',
-            'rataPresensi',
+            'okupansiKuota', // ✅ Diganti
             'labelsMingguan',
             'pendaftaranMingguan',
             'distribusiKategori',

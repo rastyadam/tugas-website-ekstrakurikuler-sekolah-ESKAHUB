@@ -12,7 +12,7 @@ class MemberSiswa extends Model
     protected $table = 'member_siswa';
 
     protected $fillable = [
-        'pengguna_id',
+        // 'pengguna_id',
         'nisn',
         'nama',
         'jenis_kelamin',

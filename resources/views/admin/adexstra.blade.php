@@ -61,7 +61,7 @@
                 placeholder="Cari nama ekstrakurikuler, deskripsi, atau pembina..." 
                 class="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-16 text-sm text-gray-700 focus:border-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-800 placeholder:text-gray-400 transition"
             />
-            @if(request('search') || request('status') || request('sort'))
+            @if(request('search') || request('status'))
                 <a href="{{ url()->current() }}" class="absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-rose-500 hover:text-rose-700">
                     Reset
                 </a>
@@ -74,11 +74,6 @@
                 <option value="">Semua Status</option>
                 <option value="aktif" {{ request('status') == 'aktif' ? 'selected' : '' }}>Aktif</option>
                 <option value="nonaktif" {{ request('status') == 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
-            </select>
-
-            <select name="sort" onchange="this.form.submit()" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-600 focus:border-slate-800 focus:outline-none cursor-pointer">
-                <option value="asc" {{ request('sort') == 'asc' ? 'selected' : '' }}>Urutan: Nama (A - Z)</option>
-                <option value="desc" {{ request('sort') == 'desc' ? 'selected' : '' }}>Urutan: Nama (Z - A)</option>
             </select>
         </div>
     </form>
@@ -115,13 +110,14 @@
 
                     {{-- Kuota Dinamis --}}
                     <td class="py-4 px-4 min-w-[140px]">
-                        @php
-                            $totalKuota = $ekskul->kuota;
-                            $terisi = $ekskul->terisi ?? 0;
-                            $sisa = max(0, $totalKuota - $terisi);
-                            $persentase = $totalKuota > 0 ? ($terisi / $totalKuota) * 100 : 0;
-                            $warnaBar = $sisa > 0 ? 'bg-emerald-500' : 'bg-rose-500';
-                        @endphp
+                       @php
+    $totalKuota = $ekskul->kuota;
+    // Hitung langsung dari relasi database
+    $terisi = $ekskul->pendaftarans()->count(); // Pastikan relasi 'pendaftarans' ada di Model
+    $sisa = max(0, $totalKuota - $terisi);
+    $persentase = $totalKuota > 0 ? ($terisi / $totalKuota) * 100 : 0;
+    $warnaBar = $sisa > 0 ? 'bg-emerald-500' : 'bg-rose-500';
+@endphp
 
                         <div class="flex items-center gap-1 text-xs mb-1">
                             <span class="font-bold text-slate-800">{{ $terisi }} / {{ $totalKuota }}</span>
@@ -397,7 +393,7 @@
 
         if(data.logo) {
             previewLogo.src = `/storage/${data.logo}`;
-            previewLogoContainer.classList.remove('hidden');
+            previewLogoContainer.classList.add('hidden');
         } else {
             previewLogoContainer.classList.add('hidden');
         }

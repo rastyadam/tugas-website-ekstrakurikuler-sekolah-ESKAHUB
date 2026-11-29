@@ -57,8 +57,8 @@ class EkstrakurikulerController extends Controller
             'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Validasi logo
             'hari' => 'nullable|string|in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Minggu',
-           'jam_mulai' => 'nullable|date_format:H:i:s',
-'jam_selesai' => 'nullable|date_format:H:i:s|after:jam_mulai',
+           'jam_mulai' => 'nullable|date_format:H:i',
+'jam_selesai' => 'nullable|date_format:H:i|after:jam_mulai',
         ]);
 
         $data = $request->all();

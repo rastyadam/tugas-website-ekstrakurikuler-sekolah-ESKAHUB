@@ -47,7 +47,7 @@ Route::get('/datasiswa/{id}', [SiswaController::class, 'show'])->name('datasiswa
 
    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
    Route::get('/laporan/export', [LaporanController::class, 'export'])->name('laporan.export');
-
+Route::get('/laporan/pdf', [LaporanController::class, 'exportPdf'])->name('laporan.pdf');
 Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
 Route::put('/profil/update', [ProfilController::class, 'updateProfil'])->name('profil.update');
 Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
@@ -100,7 +100,7 @@ Route::delete('/persyaratan/{id}', [PembinaDashboard::class, 'hapusPersyaratan']
     Route::post('/pengumuman', [PembinaDashboard::class, 'simpanPengumuman'])->name('pengumuman.store');
 
        Route::get('/anggota', [PembinaDashboard::class, 'anggota'])->name('anggota');
-
+ Route::delete('/anggota/{id}', [PembinaDashboard::class, 'hapusAnggota'])->name('anggota.destroy');
        Route::get('/anggota/export', [PembinaDashboard::class, 'exportAnggota'])->name('anggota.export');
 
 Route::get('/laporan', [PembinaLaporanController::class, 'index'])
@@ -113,8 +113,14 @@ Route::get('/laporan', [PembinaLaporanController::class, 'index'])
 Route::get('/profil', [PembinaDashboard::class, 'profil'])->name('profil');
 Route::put('/profil/update', [PembinaDashboard::class, 'updateProfil'])->name('profil.update');
 Route::put('/profil/password', [PembinaDashboard::class, 'updatePassword'])->name('profil.password');
+ Route::get('/ganti-password', [PembinaDashboard::class, 'showGantiPassword'])->name('password.force');
+    Route::post('/ganti-password', [PembinaDashboard::class, 'simpanGantiPassword'])->name('password.update');
+// Route untuk paksaan (setelah login)
+Route::get('/ganti-password', [PembinaDashboard::class, 'showGantiPassword'])->name('password.force');
+Route::post('/ganti-password', [PembinaDashboard::class, 'simpanGantiPassword'])->name('password.update');
 
-
+// ✅ Route baru untuk sukarela (dari profil)
+Route::get('/profil/ganti-password', [PembinaDashboard::class, 'showGantiPasswordSukarela'])->name('password.sukarela');
 });
 
    
@@ -151,12 +157,16 @@ Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('student.')->gr
     
     
    Route::get('/profil', [BerandaController::class, 'profil'])->name('profil');
+  Route::post('/profil/update', [BerandaController::class, 'updateProfil'])->name('profil.update');
+  Route::get('/profil/ganti-password', [BerandaController::class, 'showGantiPassword'])->name('password.force');
+    Route::post('/profil/ganti-password', [BerandaController::class, 'updatePassword'])->name('password.update');
     Route::get('/pendaftaran-saya/{id}', [PendaftaranController::class, 'show'])->name('pendaftaran-saya.detail');
     Route::get('/pendaftaran-saya', [PendaftaranController::class, 'index'])->name('pendaftaran-saya');
     Route::view('/pendaftaran-saya/menunggu', 'student.pendaftaran-saya-detail-menunggu')->name('pendaftaran-saya-menunggu');
     Route::view('/pendaftaran-saya/diterima', 'student.pendaftaran-saya-detail-diterima')->name('pendaftaran-saya-diterima');
     Route::view('/pendaftaran-saya/tolak', 'student.pendaftaran-saya-detail-tolak')->name('pendaftaran-saya-tolak');
-    
+    Route::get('/notifikasi/{tipe}/{id}', [\App\Http\Controllers\Siswa\PendaftaranController::class, 'detailNotifikasi'])
+    ->name('notifikasi.detail');
     Route::get('/pengumuman-saya', [\App\Http\Controllers\Siswa\PendaftaranController::class, 'pengumumanSaya'])->name('pengumuman-saya');
 });
 
@@ -172,10 +182,10 @@ Route::get('/forgot-password', function () {
 // =========================
 // GANTI PASSWORD
 // =========================
-Route::middleware(['auth'])->group(function () {
-    Route::get('/ganti-password', [PembinaDashboard::class, 'showGantiPassword'])->name('password.force');
-    Route::post('/ganti-password', [PembinaDashboard::class, 'simpanGantiPassword'])->name('password.update');
-});
+// Route::middleware(['auth'])->group(function () {
+//     Route::get('/ganti-password', [PembinaDashboard::class, 'showGantiPassword'])->name('password.force');
+//     Route::post('/ganti-password', [PembinaDashboard::class, 'simpanGantiPassword'])->name('password.update');
+// });
 
 
 // =========================
