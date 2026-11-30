@@ -44,9 +44,7 @@
                     {{-- Badge Status --}}
                     <div class="absolute right-4 top-4">
                         @if($ekskul->status == 'aktif' && $sisaKuota > 0)
-                            <span class="rounded-full bg-emerald-200/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800 backdrop-blur-md sm:text-xs">
-                                PENDAFTARAN TERBUKA
-                            </span>
+                        
                         @elseif($ekskul->status == 'aktif' && $sisaKuota <= 0)
                             <span class="rounded-full bg-rose-200/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-rose-800 backdrop-blur-md sm:text-xs">
                                 KUOTA PENUH
