@@ -57,18 +57,18 @@
             <h2 class="mt-3 text-2xl font-bold text-slate-900">{{ $pendaftaranTertunda }}</h2>
         </div>
 
-        {{-- RATA-RATA PRESENSI --}}
+        {{-- ✅ OKUPANSI KUOTA (Menggantikan Rata-rata Presensi) --}}
         <div class="rounded-xl border border-slate-200 bg-white p-5">
             <div class="flex items-center justify-between">
-                <span class="text-sm font-medium text-slate-500">Rata-rata Presensi</span>
+                <span class="text-sm font-medium text-slate-500">Okupansi Kuota</span>
                 <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50">
                     <svg class="h-5 w-5 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                     </svg>
                 </div>
             </div>
-            <h2 class="mt-3 text-2xl font-bold text-slate-900">{{ $rataPresensi }}%</h2>
-            <p class="mt-1 text-xs text-slate-400">Rasio pendaftaran diterima</p>
+            <h2 class="mt-3 text-2xl font-bold text-slate-900">{{ $okupansiKuota }}%</h2>
+            <p class="mt-1 text-xs text-slate-400">Rasio kuota ekskul terisi</p>
         </div>
     </div>
 

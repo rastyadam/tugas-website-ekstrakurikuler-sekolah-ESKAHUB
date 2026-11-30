@@ -184,24 +184,41 @@ class DashboardController extends Controller
     }
 
     // 6. Simpan Pengumuman Umum (Info Libur, Jadwal Latihan, dll)
-    public function simpanPengumuman(Request $request)
-    {
-        $request->validate([
-            'ekstrakurikuler_id' => 'required|exists:ekstrakurikuler,id',
-            'judul'              => 'required|string|max:255',
-            'isi'                => 'required|string',
-        ]);
+   // 6. Simpan Pengumuman Umum (Info Libur, Jadwal Latihan, dll)
+public function simpanPengumuman(Request $request)
+{
+    // 1. Validasi tanpa ekstrakurikuler_id
+    $request->validate([
+        'judul' => 'required|string|max:255',
+        'isi'   => 'required|string',
+    ]);
 
+    $pembina = Auth::user()->pembina;
+    
+    if (!$pembina) {
+        return back()->withErrors(['msg' => 'Profil pembina tidak ditemukan.']);
+    }
+
+    // 2. Ambil ekskul yang diampu
+    $ekskuls = Ekstrakurikuler::where('pembina_id', $pembina->id)->get();
+
+    if ($ekskuls->isEmpty()) {
+        return back()->withErrors(['msg' => 'Ekstrakurikuler belum terhubung dengan akun pembina ini.']);
+    }
+
+    // 3. Simpan pengumuman untuk setiap ekskul yang diampu (atau 1 saja)
+    foreach ($ekskuls as $ekskul) {
         Pengumuman::create([
-            'ekstrakurikuler_id' => $request->ekstrakurikuler_id,
+            'ekstrakurikuler_id' => $ekskul->id,
             'judul'              => $request->judul,
             'isi'                => $request->isi,
             'status'             => 'Lulus',
             'tanggal_daftar'     => now(),
         ]);
-
-        return back()->with('success', 'Pengumuman berhasil dibuat.');
     }
+
+    return back()->with('success', 'Pengumuman berhasil dibuat.');
+}
 
     // 7. Halaman Pengaturan Jadwal Latihan
     public function jadwalLatihan()
@@ -413,12 +430,20 @@ class DashboardController extends Controller
         ]);
 
         $pembina = Auth::user()->pembina;
+        
 
         if (!$pembina) {
             return back()->withErrors(['msg' => 'Profil pembina tidak ditemukan.']);
         }
 
         $ekskul = Ekstrakurikuler::where('pembina_id', $pembina->id)->first();
+        $exists = Persyaratan::where('ekstrakurikuler_id', $ekskul->id)
+    ->where('nama', $request->nama)
+    ->exists();
+
+if ($exists) {
+    return back()->withErrors(['nama' => 'Persyaratan dengan nama ini sudah ada.']);
+}
 
         if (!$ekskul) {
             return back()->withErrors(['msg' => 'Ekstrakurikuler belum terhubung dengan akun pembina ini.']);
@@ -477,33 +502,74 @@ class DashboardController extends Controller
         return back()->with('success', 'Persyaratan berhasil dihapus.');
     }
     // Tampilkan halaman wajib ganti password (tanpa sidebar/navbar)
-public function showGantiPassword()
-{
-    return view('pembina.auth.password'); // sesuaikan dengan nama & folder file blade kamu
-}
+    // 1. Tampilkan Halaman Ganti Password Paksa
+    public function showGantiPassword()
+    {
+        // Jika dia sudah ganti password (harus_ganti_password = false), 
+        // jangan biarkan dia buka halaman ini lagi, lempar ke dashboard.
+        if (!auth()->user()->harus_ganti_password) {
+            return redirect()->route('pembina.dashboard-pembina');
+        }
 
-// Proses simpan password baru dari halaman wajib ganti password
-public function simpanGantiPassword(Request $request)
-{
-    $request->validate([
-        'kata_sandi_lama' => 'required',
-        'kata_sandi'      => 'required|min:8|confirmed',
-    ]);
-
-    $user = Auth::user();
-
-    if (!Hash::check($request->kata_sandi_lama, $user->kata_sandi)) {
-        return back()->withErrors([
-            'kata_sandi_lama' => 'Password lama tidak cocok.',
-        ]);
+        return view('pembina.auth.ganti-password');
     }
 
-    $user->kata_sandi = Hash::make($request->kata_sandi);
-    $user->harus_ganti_password = false;
-    $user->save();
+    // 2. Proses Simpan Password Baru
+    public function simpanGantiPassword(Request $request)
+    {
+        $request->validate([
+            'kata_sandi_lama' => 'required',
+            'kata_sandi' => 'required|min:8|confirmed',
+        ], [
+            'kata_sandi_lama.required' => 'Password lama wajib diisi.',
+            'kata_sandi.required' => 'Password baru wajib diisi.',
+            'kata_sandi.min' => 'Password baru minimal 8 karakter.',
+            'kata_sandi.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
 
-    return redirect()
-        ->route('pembina.dashboard-pembina')
-        ->with('success', 'Password berhasil diperbarui!');
+
+
+        $user = auth()->user();
+
+        // Cek apakah password lama yang diketik cocok dengan di database
+        if (!\Illuminate\Support\Facades\Hash::check($request->kata_sandi_lama, $user->kata_sandi)) {
+            return back()->withErrors(['kata_sandi_lama' => 'Password lama tidak sesuai.']);
+        }
+
+        // Update password baru & hilangkan status paksaan
+        $user->update([
+            'kata_sandi' => \Illuminate\Support\Facades\Hash::make($request->kata_sandi),
+            'harus_ganti_password' => false, // ✅ Matikan paksaan
+        ]);
+
+        return redirect()->route('pembina.dashboard-pembina')->with('success', 'Password berhasil diperbarui!');
+    }
+        // Halaman ganti password dari menu profil (tanpa paksaan)
+    public function showGantiPasswordSukarela()
+    {
+        // Ini bebas diakses kapan saja, tanpa ngecek harus_ganti_password
+        return view('pembina.auth.ganti-password-sukarela'); 
+    }
+// Hapus Anggota (Keluarkan dari ekskul)
+public function hapusAnggota($id)
+{
+    $user = Auth::user();
+    $pembina = $user->pembina;
+
+    if (!$pembina) {
+        return back()->withErrors(['msg' => 'Profil pembina tidak ditemukan.']);
+    }
+
+    // Pastikan pendaftaran ini milik ekskul yang diampu pembina
+    $pendaftaran = Pendaftaran::where('id', $id)
+        ->whereHas('ekstrakurikuler', function ($query) use ($pembina) {
+            $query->where('pembina_id', $pembina->id);
+        })
+        ->firstOrFail();
+
+    // Hapus data pendaftaran (atau ubah status jika tidak ingin menghapus permanen)
+    $pendaftaran->delete();
+
+    return back()->with('success', 'Siswa berhasil dikeluarkan dari anggota ekstrakurikuler.');
 }
 }

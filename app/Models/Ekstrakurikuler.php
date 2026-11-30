@@ -45,5 +45,9 @@ public function persyaratan()
         'ekstrakurikuler_id'
     );
 }
-
+public function getTerisiAttribute()
+{
+    // Menghitung jumlah pendaftar yang statusnya 'diterima' atau 'pending'
+    return $this->pendaftarans()->count(); 
+}
 }

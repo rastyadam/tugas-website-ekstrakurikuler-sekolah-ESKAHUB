@@ -12,9 +12,24 @@ class CekGantiPassword
     public function handle(Request $request, Closure $next): Response
     {
         if (Auth::check() && Auth::user()->harus_ganti_password) {
-            // Kecuali dia sedang di halaman ganti-password atau logout
-            if (!$request->routeIs('password.force') && !$request->routeIs('password.update') && !$request->routeIs('logout')) {
-                return redirect()->route('password.force');
+            
+            // Tentukan route ganti password berdasarkan peran (role)
+            $routeGantiPassword = match (Auth::user()->peran) {
+                'pembina' => 'pembina.password.force',
+                'siswa'   => 'student.password.force',
+                default   => null, 
+            };
+
+            // Tentukan route update password berdasarkan peran
+            $routeUpdatePassword = match (Auth::user()->peran) {
+                'pembina' => 'pembina.password.update',
+                'siswa'   => 'student.password.update',
+                default   => null,
+            };
+
+            // Jika user adalah pembina atau siswa, dan dia mencoba akses halaman lain (selain ganti password/logout)
+            if ($routeGantiPassword && !$request->routeIs($routeGantiPassword) && !$request->routeIs($routeUpdatePassword) && !$request->routeIs('logout')) {
+                return redirect()->route($routeGantiPassword);
             }
         }
 

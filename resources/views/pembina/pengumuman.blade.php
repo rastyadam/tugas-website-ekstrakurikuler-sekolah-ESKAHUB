@@ -3,7 +3,15 @@
 @section('content')
 <div class="min-h-screen bg-amber-50/25 text-gray-800">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-
+@if ($errors->any())
+    <div class="mb-5 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
+        <ul class="list-disc list-inside space-y-1">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
         @if(session('success'))
             <div class="mb-5 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg text-sm">
                 {{ session('success') }}
@@ -44,23 +52,7 @@
                         @enderror
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-medium text-gray-700 mb-1">Ekstrakurikuler</label>
-                        <select name="ekstrakurikuler_id"
-                                required
-                                class="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:border-amber-500">
-                            <option value="">-- Pilih Ekskul --</option>
-                            @foreach($ekskuls as $ekskul)
-                                <option value="{{ $ekskul->id }}" {{ old('ekstrakurikuler_id') == $ekskul->id ? 'selected' : '' }}>
-                                    {{ $ekskul->nama }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('ekstrakurikuler_id')
-                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-
+                 
                     <div>
                         <label class="block text-xs font-medium text-gray-700 mb-1">Isi Pengumuman</label>
                         <textarea name="isi"
@@ -118,4 +110,4 @@
         </div>
     </div>
 </div>
-@endsection
+@endsection 
