@@ -421,45 +421,47 @@ public function simpanPengumuman(Request $request)
     }
 
     // 16. Tambah Persyaratan Khusus
-    public function simpanPersyaratan(Request $request)
-    {
-        $request->validate([
-            'nama'             => 'required|string|max:255',
-            'tipe_persyaratan' => 'required|in:teks,dokumen,gambar',
-            'status'           => 'required|in:wajib,opsional',
-        ]);
+   public function simpanPersyaratan(Request $request)
+{
+    $request->validate([
+        'ekstrakurikuler_id' => 'required|exists:ekstrakurikuler,id',
+        'nama'               => 'required|string|max:255',
+        'tipe_persyaratan'   => 'required|in:teks,dokumen,gambar',
+        'status'             => 'required|in:wajib,opsional',
+    ]);
 
-        $pembina = Auth::user()->pembina;
-        
+    $pembina = Auth::user()->pembina;
 
-        if (!$pembina) {
-            return back()->withErrors(['msg' => 'Profil pembina tidak ditemukan.']);
-        }
-
-        $ekskul = Ekstrakurikuler::where('pembina_id', $pembina->id)->first();
-        $exists = Persyaratan::where('ekstrakurikuler_id', $ekskul->id)
-    ->where('nama', $request->nama)
-    ->exists();
-
-if ($exists) {
-    return back()->withErrors(['nama' => 'Persyaratan dengan nama ini sudah ada.']);
-}
-
-        if (!$ekskul) {
-            return back()->withErrors(['msg' => 'Ekstrakurikuler belum terhubung dengan akun pembina ini.']);
-        }
-
-        Persyaratan::create([
-            'ekstrakurikuler_id' => $ekskul->id,
-            'nama'               => $request->nama,
-            'tipe_persyaratan'   => $request->tipe_persyaratan,
-            'status'             => $request->status,
-        ]);
-
-        return redirect()->route('pembina.persyaratan')
-            ->with('success', 'Persyaratan berhasil ditambahkan.');
+    if (!$pembina) {
+        return back()->withErrors(['msg' => 'Profil pembina tidak ditemukan.']);
     }
 
+    $ekskul = Ekstrakurikuler::where('id', $request->ekstrakurikuler_id)
+        ->where('pembina_id', $pembina->id)
+        ->first();
+
+    if (!$ekskul) {
+        return back()->withErrors(['ekstrakurikuler_id' => 'Ekstrakurikuler tidak valid atau bukan milik Anda.']);
+    }
+
+    $exists = Persyaratan::where('ekstrakurikuler_id', $ekskul->id)
+        ->where('nama', $request->nama)
+        ->exists();
+
+    if ($exists) {
+        return back()->withErrors(['nama' => 'Persyaratan dengan nama ini sudah ada pada ekstrakurikuler tersebut.']);
+    }
+
+    Persyaratan::create([
+        'ekstrakurikuler_id' => $ekskul->id,
+        'nama'               => $request->nama,
+        'tipe_persyaratan'   => $request->tipe_persyaratan,
+        'status'             => $request->status,
+    ]);
+
+    return redirect()->route('pembina.persyaratan')
+        ->with('success', 'Persyaratan berhasil ditambahkan.');
+}
     // 17. Update Persyaratan
     public function updatePersyaratan(Request $request, $id)
     {

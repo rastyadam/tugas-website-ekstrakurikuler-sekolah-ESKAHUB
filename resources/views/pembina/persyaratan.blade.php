@@ -72,69 +72,96 @@
             </div>
 
             {{-- Body Form --}}
-            <form action="{{ route('pembina.persyaratan.store') }}" method="POST" class="p-6 space-y-4">
-                @csrf
+           {{-- Body Form --}}
+<form action="{{ route('pembina.persyaratan.store') }}" method="POST" class="p-6 space-y-4">
+    @csrf
 
-                {{-- Alert Error Validasi di dalam Modal --}}
-                @if($errors->any())
-                    <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3.5 text-xs">
-                        <ul class="list-disc list-inside space-y-1">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+    {{-- Alert Error Validasi di dalam Modal --}}
+    @if($errors->any())
+        <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3.5 text-xs">
+            <ul class="list-disc list-inside space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1.5">
-                        Nama / Instruksi Persyaratan
-                    </label>
-                    <input type="text" name="nama" required
-                        placeholder="Contoh: Mempunyai sepatu olahraga"
-                        value="{{ old('nama') }}"
-                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:border-[#182635] focus:outline-none">
-                </div>
+    {{-- Ekstrakurikuler yang Dituju --}}
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">
+            Ekstrakurikuler Tujuan
+        </label>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1.5">
-                        Bentuk Persyaratan
-                    </label>
-                    <select name="tipe_persyaratan" required
-                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:border-[#182635] focus:outline-none">
-                        <option value="">Pilih bentuk persyaratan</option>
-                        <option value="teks" {{ old('tipe_persyaratan') == 'teks' ? 'selected' : '' }}>Teks / Pernyataan</option>
-                        <option value="dokumen" {{ old('tipe_persyaratan') == 'dokumen' ? 'selected' : '' }}>Dokumen</option>
-                        <option value="gambar" {{ old('tipe_persyaratan') == 'gambar' ? 'selected' : '' }}>Foto / Gambar</option>
-                    </select>
-                </div>
+        @if(($ekskuls ?? collect())->count() === 1)
+            @php $singleEkskul = $ekskuls->first(); @endphp
+            <div class="w-full border border-amber-200 bg-amber-50/70 text-amber-900 rounded-lg px-3.5 py-2 text-sm font-semibold flex items-center justify-between">
+                <span>{{ $singleEkskul->nama }}</span>
+                <span class="text-xs font-medium text-amber-700">Ekskul Diampu</span>
+            </div>
+            <input type="hidden" name="ekstrakurikuler_id" value="{{ $singleEkskul->id }}">
+        @else
+            <select name="ekstrakurikuler_id" required
+                    class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm bg-white focus:border-amber-600 focus:outline-none">
+                <option value="">Pilih ekstrakurikuler yang dituju</option>
+                @foreach($ekskuls ?? [] as $ekskul)
+                    <option value="{{ $ekskul->id }}" {{ old('ekstrakurikuler_id') == $ekskul->id ? 'selected' : '' }}>
+                        {{ $ekskul->nama }}
+                    </option>
+                @endforeach
+            </select>
+        @endif
+    </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1.5">
-                        Status Persyaratan
-                    </label>
-                    <select name="status" required
-                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:border-[#182635] focus:outline-none">
-                        <option value="wajib" {{ old('status') == 'wajib' ? 'selected' : '' }}>Wajib</option>
-                        <option value="opsional" {{ old('status') == 'opsional' ? 'selected' : '' }}>Opsional</option>
-                    </select>
-                </div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">
+            Nama / Instruksi Persyaratan
+        </label>
+        <input type="text" name="nama" required
+               placeholder="Contoh: Mempunyai sepatu olahraga"
+               value="{{ old('nama') }}"
+               class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:border-amber-600 focus:outline-none">
+    </div>
 
-                {{-- Footer Modal --}}
-                <div class="flex items-center justify-end gap-2 pt-4 border-t border-gray-100">
-                    <button type="button"
-                            @click="openModal = false"
-                            class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-medium transition cursor-pointer">
-                        Batal
-                    </button>
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">
+            Bentuk Persyaratan
+        </label>
+        <select name="tipe_persyaratan" required
+                class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm bg-white focus:border-amber-600 focus:outline-none">
+            <option value="">Pilih bentuk persyaratan</option>
+            <option value="teks" {{ old('tipe_persyaratan') == 'teks' ? 'selected' : '' }}>Teks / Pernyataan</option>
+            <option value="dokumen" {{ old('tipe_persyaratan') == 'dokumen' ? 'selected' : '' }}>Dokumen</option>
+            <option value="gambar" {{ old('tipe_persyaratan') == 'gambar' ? 'selected' : '' }}>Foto / Gambar</option>
+        </select>
+    </div>
 
-                    <button type="submit"
-                            class="bg-[#182635] hover:bg-[#263b50] text-white px-5 py-2 rounded-lg text-sm font-medium transition cursor-pointer">
-                        <i class="fa-solid fa-save mr-1.5"></i>
-                        Simpan Persyaratan
-                    </button>
-                </div>
-            </form>
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1.5">
+            Status Persyaratan
+        </label>
+        <select name="status" required
+                class="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm bg-white focus:border-amber-600 focus:outline-none">
+            <option value="wajib" {{ old('status') == 'wajib' ? 'selected' : '' }}>Wajib</option>
+            <option value="opsional" {{ old('status') == 'opsional' ? 'selected' : '' }}>Opsional</option>
+        </select>
+    </div>
+
+    {{-- Footer Modal --}}
+    <div class="flex items-center justify-end gap-2 pt-4 border-t border-gray-100">
+        <button type="button"
+                @click="openModal = false"
+                class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-medium transition cursor-pointer">
+            Batal
+        </button>
+
+        <button type="submit"
+                class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+            <i class="fa-solid fa-save mr-1.5"></i>
+            Simpan Persyaratan
+        </button>
+    </div>
+</form>
         </div>
     </div>
 

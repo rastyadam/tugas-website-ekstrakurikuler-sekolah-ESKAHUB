@@ -48,6 +48,11 @@ class EkstrakurikulerController extends Controller
     // 2. SIMPAN DATA BARU
     public function store(Request $request)
     {
+        // Di dalam method store(Request $request) dan update(Request $request, $id):
+$request->merge([
+    'jam_mulai' => $request->filled('jam_mulai') ? substr(trim($request->jam_mulai), 0, 5) : null,
+    'jam_selesai' => $request->filled('jam_selesai') ? substr(trim($request->jam_selesai), 0, 5) : null,
+]);
         $request->validate([
             'nama' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
@@ -57,7 +62,7 @@ class EkstrakurikulerController extends Controller
             'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Validasi logo
             'hari' => 'nullable|string|in:Senin,Selasa,Rabu,Kamis,Jumat,Sabtu,Minggu',
-           'jam_mulai' => 'nullable|date_format:H:i',
+          'jam_mulai' => 'nullable|date_format:H:i',
 'jam_selesai' => 'nullable|date_format:H:i|after:jam_mulai',
         ]);
 
@@ -82,6 +87,11 @@ class EkstrakurikulerController extends Controller
     
 public function update(Request $request, $id)
 {
+    // Di dalam method store(Request $request) dan update(Request $request, $id):
+$request->merge([
+    'jam_mulai' => $request->filled('jam_mulai') ? substr(trim($request->jam_mulai), 0, 5) : null,
+    'jam_selesai' => $request->filled('jam_selesai') ? substr(trim($request->jam_selesai), 0, 5) : null,
+]);
     $validated = $request->validate([
         'nama' => 'required|string|max:255',
         'deskripsi' => 'nullable|string',
